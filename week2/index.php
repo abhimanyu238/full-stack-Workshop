@@ -244,7 +244,6 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <p>hello@learnnest.example</p>
                 <p>Kathmandu, Nepal</p>
             </div>
-            <p class="copy">&copy; 2026 LearnNest</p>
         </div>
     </footer>
 
