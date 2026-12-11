@@ -1,58 +1,59 @@
+
 <?php
 require_once 'functions.php';
-
+ 
 // all the courses are stored here
 $featuredCourses = [
     [
         "title" => "HTML Basics",
         "description" => "Learn headings, paragraphs, links, lists and images.",
-        "image" => "images/html.jpg",
-        "alt" => "Lines of colorful code inside a dark window",
+        "image" => "images/html.png",
+        "alt" => "A hand holding a glowing HTML sign",
         "category" => ["Level" => "Beginner", "Length" => 2],
         "link" => "https://developer.mozilla.org/en-US/docs/Learn/HTML"
     ],
     [
         "title" => "CSS Styling",
         "description" => "Add colors, fonts and spacing to make a page look good.",
-        "image" => "images/css.jpg",
-        "alt" => "A painter's palette with different colors",
+        "image" => "images/css.png",
+        "alt" => "The letters CSS on a blue background",
         "category" => ["Level" => "Beginner", "Length" => 3],
         "link" => "https://developer.mozilla.org/en-US/docs/Learn/CSS"
     ],
     [
         "title" => "Page Layout",
         "description" => "Flexbox and Grid, explained step by step.",
-        "image" => "images/layout.jpg",
-        "alt" => "Colored boxes arranged like a web page layout",
+        "image" => "images/layout.png",
+        "alt" => "Sketches of different page layouts",
         "category" => ["Level" => "Intermediate", "Length" => 2],
         "link" => "https://developer.mozilla.org/en-US/docs/Learn/CSS/CSS_layout"
     ],
     [
         "title" => "JavaScript Basics",
         "description" => "Make your pages react to clicks with variables and functions.",
-        "image" => "images/js.jpg",
-        "alt" => "A dark square badge for JavaScript",
+        "image" => "images/js.png",
+        "alt" => "The yellow JavaScript logo",
         "category" => ["Level" => "Beginner", "Length" => 5],
         "link" => "https://developer.mozilla.org/en-US/docs/Learn/JavaScript"
     ],
     [
         "title" => "PHP Basics",
         "description" => "Arrays, loops and functions on the server side.",
-        "image" => "images/php.jpg",
-        "alt" => "A dark oval badge for PHP",
+        "image" => "images/php.png",
+        "alt" => "The word PHP next to a code example",
         "category" => ["Level" => "Intermediate", "Length" => 4],
         "link" => "https://www.php.net/manual/en/getting-started.php"
     ],
     [
         "title" => "Databases with MySQL",
         "description" => "Store and search your data using tables and queries.",
-        "image" => "images/database.jpg",
-        "alt" => "A stack of three database discs",
+        "image" => "images/database.png",
+        "alt" => "A blue database icon with the MySQL logo",
         "category" => ["Level" => "Advanced", "Length" => 4],
         "link" => "https://dev.mysql.com/doc/"
     ]
 ];
-
+ 
 $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
 $courseSummaries = getCourseSummaries($featuredCourses);
 $totalWeeks = getTotalWeeks($featuredCourses);
@@ -66,9 +67,9 @@ $totalWeeks = getTotalWeeks($featuredCourses);
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-
+ 
     <header class="top">
-        <h1 class="brand">Learn<span>Nest</span></h1>
+        <h1 class="brand"><img src="images/logo.png" alt="A small bird nest holding a stack of books"> Learn<span>Nest</span></h1>
         <nav>
             <ul>
                 <li><a href="#welcome">Home</a></li>
@@ -79,7 +80,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
             </ul>
         </nav>
     </header>
-
+ 
     <section class="hero" id="welcome">
         <div class="hero-text">
             <h2>Learn web development, one step at a time</h2>
@@ -87,12 +88,12 @@ $totalWeeks = getTotalWeeks($featuredCourses);
             <a class="button" href="#courses">See the courses</a>
         </div>
         <figure>
-            <img src="images/banner.jpg" alt="Green hills and a sun with a stack of colorful books in front">
+            <img src="images/banner.png" alt="Green hills and a sun with a stack of colorful books in front">
         </figure>
     </section>
-
+ 
     <div class="wrapper">
-
+ 
         <aside class="sidebar">
             <h2>News</h2>
             <ul>
@@ -100,7 +101,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <li><strong>Wed:</strong> Study group meets at 2 PM</li>
                 <li><strong>Fri:</strong> Workshop deadline</li>
             </ul>
-
+ 
             <h2>Helpful Links</h2>
             <ul>
                 <li><a href="https://developer.mozilla.org/" target="_blank">MDN Web Docs</a></li>
@@ -108,21 +109,21 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <li><a href="https://www.php.net/manual/en/" target="_blank">PHP Manual</a></li>
                 <li><a href="https://github.com/" target="_blank">GitHub</a></li>
             </ul>
-
+ 
             <h2>Tip of the Day</h2>
             <figure>
-                <img src="images/tips.jpg" alt="A desk lamp lighting up the dark">
+                <img src="images/tips.png" alt="A sign that says Tip of the Day">
                 <figcaption>Good ideas start small.</figcaption>
             </figure>
             <p>Type the code yourself instead of copying it. You will remember more.</p>
         </aside>
-
+ 
         <main>
-
+ 
             <section id="courses">
                 <h2>All Courses</h2>
                 <p>Pick any course to start. Every course is made for beginners.</p>
-
+ 
                 <div class="course-list">
                     <?php foreach ($featuredCourses as $course): ?>
                         <article class="course">
@@ -135,11 +136,11 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     <?php endforeach; ?>
                 </div>
             </section>
-
+ 
             <section id="beginner">
                 <h2>Beginner Courses</h2>
                 <p>Never written any code before? Start with these.</p>
-
+ 
                 <div class="course-list">
                     <?php foreach ($beginnerCourses as $course): ?>
                         <article class="course">
@@ -152,7 +153,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     <?php endforeach; ?>
                 </div>
             </section>
-
+ 
             <section id="glance">
                 <h2>Course at a glance</h2>
                 <ul>
@@ -162,10 +163,10 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 </ul>
                 <p class="total">Total study time: <?= $totalWeeks ?> weeks</p>
             </section>
-
+ 
             <section id="materials">
                 <h2>Study Materials</h2>
-
+ 
                 <article class="material">
                     <figure>
                         <img src="images/notes.jpg" alt="Five colorful books standing on a wooden shelf">
@@ -181,7 +182,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                         </ul>
                     </div>
                 </article>
-
+ 
                 <article class="material">
                     <figure>
                         <img src="images/group.jpg" alt="Three students sitting together at a table">
@@ -198,33 +199,29 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     </div>
                 </article>
             </section>
-
+ 
             <section id="watch-listen">
                 <h2>Watch &amp; Listen</h2>
-
+ 
                 <div class="media-row">
                     <article>
-                        <h3>Video: How a Website Works</h3>
-                        <video controls poster="images/banner.jpg">
-                            <source src="media/web-basics.mp4" type="video/mp4">
-                            Your browser does not support the video tag.
-                        </video>
+                        <h3>Video</h3>
+                        <div class="video-box">
+                            <iframe src="https://www.youtube.com/embed/c9Wg6Cb_YlU" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+                        </div>
                     </article>
-
+ 
                     <article>
-                        <h3>Audio: Study Music</h3>
+                        <h3>Audio: Circe</h3>
                         <p>Put this on while you read or code.</p>
-                        <audio controls>
-                            <source src="media/study-music.mp3" type="audio/mpeg">
-                            Your browser does not support the audio tag.
-                        </audio>
+                        <iframe class="audio-box" src="https://audiomack.com/embed/song/tjafari507/circe" title="Circe on Audiomack" scrolling="no"></iframe>
                     </article>
                 </div>
             </section>
-
+ 
         </main>
     </div>
-
+ 
     <footer id="contact">
         <div class="footer-grid">
             <div>
@@ -244,8 +241,9 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <p>hello@learnnest.example</p>
                 <p>Kathmandu, Nepal</p>
             </div>
+            <p class="copy">&copy; 2026 LearnNest</p>
         </div>
     </footer>
-
+ 
 </body>
 </html>
