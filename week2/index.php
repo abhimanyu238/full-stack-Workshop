@@ -1,8 +1,7 @@
-
 <?php
 require_once 'functions.php';
- 
-// all the courses are stored here
+
+
 $featuredCourses = [
     [
         "title" => "HTML Basics",
@@ -53,7 +52,7 @@ $featuredCourses = [
         "link" => "https://dev.mysql.com/doc/"
     ]
 ];
- 
+
 $beginnerCourses = getCoursesByLevel($featuredCourses, "Beginner");
 $courseSummaries = getCourseSummaries($featuredCourses);
 $totalWeeks = getTotalWeeks($featuredCourses);
@@ -67,7 +66,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
     <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
- 
+
     <header class="top">
         <h1 class="brand"><img src="images/logo.png" alt="A small bird nest holding a stack of books"> Learn<span>Nest</span></h1>
         <nav>
@@ -80,7 +79,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
             </ul>
         </nav>
     </header>
- 
+
     <section class="hero" id="welcome">
         <div class="hero-text">
             <h2>Learn web development, one step at a time</h2>
@@ -91,9 +90,9 @@ $totalWeeks = getTotalWeeks($featuredCourses);
             <img src="images/banner.png" alt="Green hills and a sun with a stack of colorful books in front">
         </figure>
     </section>
- 
+
     <div class="wrapper">
- 
+
         <aside class="sidebar">
             <h2>News</h2>
             <ul>
@@ -101,7 +100,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <li><strong>Wed:</strong> Study group meets at 2 PM</li>
                 <li><strong>Fri:</strong> Workshop deadline</li>
             </ul>
- 
+
             <h2>Helpful Links</h2>
             <ul>
                 <li><a href="https://developer.mozilla.org/" target="_blank">MDN Web Docs</a></li>
@@ -109,7 +108,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <li><a href="https://www.php.net/manual/en/" target="_blank">PHP Manual</a></li>
                 <li><a href="https://github.com/" target="_blank">GitHub</a></li>
             </ul>
- 
+
             <h2>Tip of the Day</h2>
             <figure>
                 <img src="images/tips.png" alt="A sign that says Tip of the Day">
@@ -117,13 +116,13 @@ $totalWeeks = getTotalWeeks($featuredCourses);
             </figure>
             <p>Type the code yourself instead of copying it. You will remember more.</p>
         </aside>
- 
+
         <main>
- 
+
             <section id="courses">
                 <h2>All Courses</h2>
                 <p>Pick any course to start. Every course is made for beginners.</p>
- 
+
                 <div class="course-list">
                     <?php foreach ($featuredCourses as $course): ?>
                         <article class="course">
@@ -136,11 +135,11 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     <?php endforeach; ?>
                 </div>
             </section>
- 
+
             <section id="beginner">
                 <h2>Beginner Courses</h2>
                 <p>Never written any code before? Start with these.</p>
- 
+
                 <div class="course-list">
                     <?php foreach ($beginnerCourses as $course): ?>
                         <article class="course">
@@ -153,7 +152,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     <?php endforeach; ?>
                 </div>
             </section>
- 
+
             <section id="glance">
                 <h2>Course at a glance</h2>
                 <ul>
@@ -163,13 +162,13 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 </ul>
                 <p class="total">Total study time: <?= $totalWeeks ?> weeks</p>
             </section>
- 
+
             <section id="materials">
                 <h2>Study Materials</h2>
- 
+
                 <article class="material">
                     <figure>
-                        <img src="images/notes.jpg" alt="Five colorful books standing on a wooden shelf">
+                        <img src="images/notes.jpg" alt="A notebook with handwritten study notes next to a pencil case">
                         <figcaption>Revision notes</figcaption>
                     </figure>
                     <div>
@@ -182,10 +181,10 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                         </ul>
                     </div>
                 </article>
- 
+
                 <article class="material">
                     <figure>
-                        <img src="images/group.jpg" alt="Three students sitting together at a table">
+                        <img src="images/group.jpg" alt="Study Group logo with three people wearing graduation caps">
                         <figcaption>Study group time</figcaption>
                     </figure>
                     <div>
@@ -199,10 +198,10 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     </div>
                 </article>
             </section>
- 
+
             <section id="watch-listen">
                 <h2>Watch &amp; Listen</h2>
- 
+
                 <div class="media-row">
                     <article>
                         <h3>Video</h3>
@@ -210,7 +209,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                             <iframe src="https://www.youtube.com/embed/c9Wg6Cb_YlU" title="YouTube video player" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
                         </div>
                     </article>
- 
+
                     <article>
                         <h3>Audio: Circe</h3>
                         <p>Put this on while you read or code.</p>
@@ -218,10 +217,10 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     </article>
                 </div>
             </section>
- 
+
         </main>
     </div>
- 
+
     <footer id="contact">
         <div class="footer-grid">
             <div>
@@ -244,6 +243,6 @@ $totalWeeks = getTotalWeeks($featuredCourses);
             <p class="copy">&copy; 2026 LearnNest</p>
         </div>
     </footer>
- 
+
 </body>
 </html>
