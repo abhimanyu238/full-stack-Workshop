@@ -1,118 +1,90 @@
 <?php
 require __DIR__ . '/connect.php';
+require_once __DIR__ . '/functions.php';
 
-$levels = $pdo->query('SELECT LevelID, LevelName FROM Levels ORDER BY LevelName')->fetchAll();
+$types   = $pdo->query('SELECT TypeID, TypeName FROM ResourceType ORDER BY TypeName')->fetchAll();
+$courses = $pdo->query('SELECT CourseID, Title FROM Course ORDER BY Title')->fetchAll();
 
 $errors      = [];
 $title       = '';
 $description = '';
-$levelInput  = '';
-$weeksInput  = '';
-$imageAlt    = '';
+$typeInput   = '';
+$courseInput = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $title       = trim($_POST['title'] ?? '');
     $description = trim($_POST['description'] ?? '');
-    $levelInput  = trim($_POST['level_id'] ?? '');
-    $weeksInput  = trim($_POST['weeks'] ?? '');
-    $imageAlt    = trim($_POST['image_alt'] ?? '');
+    $typeInput   = trim($_POST['type_id'] ?? '');
+    $courseInput = trim($_POST['course_id'] ?? '');
 
-    if ($title === '' || mb_strlen($title) > 100) {
-        $errors[] = 'Title is required (maximum 100 characters).';
+    if ($title === '' || mb_strlen($title) > 150) {
+        $errors[] = 'Title is required (maximum 150 characters).';
     }
-    if ($description === '' || mb_strlen($description) > 255) {
-        $errors[] = 'Description is required (maximum 255 characters).';
-    }
-    if ($imageAlt === '' || mb_strlen($imageAlt) > 150) {
-        $errors[] = 'Image description is required (maximum 150 characters).';
+    if (mb_strlen($description) > 255) {
+        $errors[] = 'Description can be at most 255 characters.';
     }
 
-    $weeks = filter_var($weeksInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 52]]);
-    if ($weeks === false) {
-        $errors[] = 'Length must be a whole number from 1 to 52.';
-    }
-
-    $levelId = filter_var($levelInput, FILTER_VALIDATE_INT);
-    if ($levelId === false) {
-        $errors[] = 'Please choose a level.';
+    $typeId = filter_var($typeInput, FILTER_VALIDATE_INT);
+    if ($typeId === false) {
+        $errors[] = 'Please choose a type.';
     } else {
-        $check = $pdo->prepare('SELECT COUNT(*) FROM Levels WHERE LevelID = :id');
-        $check->execute(['id' => $levelId]);
+        $check = $pdo->prepare('SELECT COUNT(*) FROM ResourceType WHERE TypeID = :id');
+        $check->execute(['id' => $typeId]);
         if ((int) $check->fetchColumn() === 0) {
-            $errors[] = 'That level does not exist.';
+            $errors[] = 'That type does not exist.';
         }
     }
 
-    $maxSize = 2 * 1024 * 1024;
-    $allowed = [
-        'image/jpeg' => 'jpg',
-        'image/png'  => 'png',
-        'image/webp' => 'webp',
-    ];
-    $imageFile = null;
-    $imagePath = null;
-    $mime = null;
-
-    $file = $_FILES['file'] ?? null;
-    if ($file !== null && $file['error'] !== UPLOAD_ERR_NO_FILE) {
-        if ($file['error'] !== UPLOAD_ERR_OK) {
-            $errors[] = 'The upload failed. Please try again.';
-        } elseif ($file['size'] > $maxSize) {
-            $errors[] = 'File is too large (maximum 2 MB).';
+    $courseId = null;
+    if ($courseInput !== '') {
+        $courseId = filter_var($courseInput, FILTER_VALIDATE_INT);
+        if ($courseId === false) {
+            $errors[] = 'Please choose a valid course.';
         } else {
-            $finfo = new finfo(FILEINFO_MIME_TYPE);
-            $mime = $finfo->file($file['tmp_name']);
-            if (!isset($allowed[$mime])) {
-                $errors[] = 'Only JPG, PNG or WEBP images are allowed.';
-                $mime = null;
+            $check = $pdo->prepare('SELECT COUNT(*) FROM Course WHERE CourseID = :id');
+            $check->execute(['id' => $courseId]);
+            if ((int) $check->fetchColumn() === 0) {
+                $errors[] = 'That course does not exist.';
             }
         }
     }
 
-    if (!$errors && $mime !== null) {
-        $imageFile = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];
-        $imagePath = __DIR__ . '/uploads/' . $imageFile;
-        if (!move_uploaded_file($file['tmp_name'], $imagePath)) {
-            $errors[] = 'The image could not be saved.';
-            $imageFile = null;
-            $imagePath = null;
-        }
+    $upload   = handleUpload($_FILES['file'] ?? null, $errors);
+    $filePath = null;
+    if (!$errors && $upload !== null) {
+        $filePath = storeUpload($upload, $errors);
     }
 
     if (!$errors) {
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO Courses (Title, Description, ImageURL, ImageAlt, LevelID, LengthWeeks, ImageFile)
-                 VALUES (:title, :description, :imageurl, :alt, :level, :weeks, :image)'
+                'INSERT INTO Resource (Title, Description, FilePath, CourseID, TypeID)
+                 VALUES (:title, :description, :filepath, :course, :type)'
             );
             $stmt->execute([
                 'title'       => $title,
-                'description' => $description,
-                'imageurl'    => '',
-                'alt'         => $imageAlt,
-                'level'       => $levelId,
-                'weeks'       => $weeks,
-                'image'       => $imageFile,
+                'description' => $description === '' ? null : $description,
+                'filepath'    => $filePath,
+                'course'      => $courseId,
+                'type'        => $typeId,
             ]);
             header('Location: index.php');
             exit;
         } catch (PDOException $e) {
-            if ($imagePath !== null && is_file($imagePath)) {
-                unlink($imagePath);
-            }
+            deleteUploadedFile($filePath);
             error_log($e->getMessage());
             $errors[] = 'The record could not be saved. Please try again.';
         }
     }
 }
 
-$pageTitle  = 'Add Course';
+$pageTitle  = 'Add Resource';
 $buttonText = 'Add';
 require __DIR__ . '/header.php';
 ?>
 
         <section>
-            <h2>Add Course</h2>
+            <h2>Add Resource</h2>
             <?php require __DIR__ . '/form.php'; ?>
         </section>
 

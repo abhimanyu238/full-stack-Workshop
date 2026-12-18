@@ -7,7 +7,7 @@
         </div>
         <div>
             <h4>Links</h4>
-            <p><a href="index.php">Courses</a></p>
+            <p><a href="index.php">Resources</a></p>
         </div>
         <div>
             <h4>Contact</h4>

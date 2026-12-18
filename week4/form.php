@@ -14,34 +14,35 @@
     <label for="description">Description</label>
     <textarea id="description" name="description" rows="3"><?= htmlspecialchars($description) ?></textarea>
 
-    <label for="level_id">Level</label>
-    <select id="level_id" name="level_id">
-        <option value="">Choose a level</option>
-        <?php foreach ($levels as $level): ?>
-            <option value="<?= (int) $level['LevelID'] ?>"
-                <?= (string) $levelInput === (string) $level['LevelID'] ? 'selected' : '' ?>>
-                <?= htmlspecialchars($level['LevelName']) ?>
+    <label for="type_id">Type</label>
+    <select id="type_id" name="type_id">
+        <option value="">Choose a type</option>
+        <?php foreach ($types as $type): ?>
+            <option value="<?= (int) $type['TypeID'] ?>"
+                <?= (string) $typeInput === (string) $type['TypeID'] ? 'selected' : '' ?>>
+                <?= htmlspecialchars($type['TypeName']) ?>
             </option>
         <?php endforeach; ?>
     </select>
 
-    <label for="weeks">Length (weeks, 1 to 52)</label>
-    <input type="number" id="weeks" name="weeks"
-           value="<?= htmlspecialchars($weeksInput) ?>">
+    <label for="course_id">Course (optional)</label>
+    <select id="course_id" name="course_id">
+        <option value="">No course</option>
+        <?php foreach ($courses as $course): ?>
+            <option value="<?= (int) $course['CourseID'] ?>"
+                <?= (string) $courseInput === (string) $course['CourseID'] ? 'selected' : '' ?>>
+                <?= htmlspecialchars($course['Title']) ?>
+            </option>
+        <?php endforeach; ?>
+    </select>
 
-    <label for="image_alt">Image description (alt text)</label>
-    <input type="text" id="image_alt" name="image_alt"
-           value="<?= htmlspecialchars($imageAlt) ?>">
-
-    <?php if (isset($record) && !empty($record['ImageFile'])): ?>
-        <p>Current image:</p>
-        <img class="preview" src="uploads/<?= rawurlencode($record['ImageFile']) ?>"
-             alt="<?= htmlspecialchars($record['ImageAlt']) ?>">
+    <?php if (isset($record) && !empty($record['FilePath'])): ?>
+        <p>Current file: <a href="<?= htmlspecialchars($record['FilePath']) ?>"><?= htmlspecialchars(basename($record['FilePath'])) ?></a></p>
     <?php endif; ?>
 
-    <label for="file">Image (JPG, PNG or WEBP, maximum 2 MB)</label>
+    <label for="file">File (JPG, PNG, WEBP, PDF, MP3 or MP4, maximum 5 MB)</label>
     <input type="file" id="file" name="file"
-           accept="image/jpeg,image/png,image/webp">
+           accept="image/jpeg,image/png,image/webp,application/pdf,audio/mpeg,video/mp4">
 
     <button type="submit"><?= htmlspecialchars($buttonText) ?></button>
     <a href="index.php">Cancel</a>

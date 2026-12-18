@@ -14,20 +14,22 @@ $where  = [];
 $params = [];
 
 if ($search !== '') {
-    $where[] = 'c.Title LIKE :search';
+    $where[] = 'r.Title LIKE :search';
     $params['search'] = '%' . $search . '%';
 }
 if ($filter !== '') {
-    $where[] = 'c.LevelID = :filter';
+    $where[] = 'r.TypeID = :filter';
     $params['filter'] = $filter;
 }
 
 $whereSql = $where ? ' WHERE ' . implode(' AND ', $where) : '';
-$fromSql  = ' FROM Courses c INNER JOIN Levels l ON c.LevelID = l.LevelID';
+$fromSql  = ' FROM Resource r
+              INNER JOIN ResourceType t ON r.TypeID = t.TypeID
+              LEFT JOIN Course c ON r.CourseID = c.CourseID';
 
-$columns = "c.CourseID, c.Title AS title, c.Description AS description,
-            c.ImageURL AS imageurl, c.ImageFile AS imagefile, c.ImageAlt AS alt,
-            l.LevelName AS level, CONCAT(c.LengthWeeks, ' weeks') AS length";
+$columns = "r.ResourceID, r.Title AS title, r.Description AS description,
+            r.FilePath AS filepath, t.TypeName AS type,
+            COALESCE(c.Title, 'No course') AS course";
 
 $count = $pdo->prepare('SELECT COUNT(*)' . $fromSql . $whereSql);
 $count->execute($params);
@@ -37,7 +39,7 @@ $page         = min($page, $totalPages);
 $offset       = ($page - 1) * $perPage;
 
 $sql = 'SELECT ' . $columns . $fromSql . $whereSql
-     . ' ORDER BY c.CourseID DESC LIMIT :limit OFFSET :offset';
+     . ' ORDER BY r.ResourceID DESC LIMIT :limit OFFSET :offset';
 $stmt = $pdo->prepare($sql);
 foreach ($params as $key => $value) {
     $stmt->bindValue(':' . $key, $value);
@@ -47,54 +49,62 @@ $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
 $stmt->execute();
 $rows = $stmt->fetchAll();
 
-$allCourses = $pdo->query('SELECT ' . $columns . $fromSql . ' ORDER BY c.CourseID')->fetchAll();
-$levels = $pdo->query('SELECT LevelID, LevelName FROM Levels ORDER BY LevelName')->fetchAll();
+$allResources = $pdo->query('SELECT ' . $columns . $fromSql . ' ORDER BY r.ResourceID')->fetchAll();
+$types = $pdo->query('SELECT TypeID, TypeName FROM ResourceType ORDER BY TypeName')->fetchAll();
 
-$beginnerCourses = getCoursesByLevel($allCourses, 'Beginner');
-$courseSummaries = getCourseSummaries($allCourses);
-$totalWeeks      = getTotalWeeks($allCourses);
+$guideResources    = getResourcesByType($allResources, 'Guide');
+$resourceSummaries = getResourceSummaries($allResources);
+$totalResources    = count($allResources);
 
-function renderCourses($courses)
+function renderResources($resources)
 {
-    if (!$courses) {
+    if (!$resources) {
         echo '<p>No records found.</p>';
         return;
     }
-    foreach ($courses as $course) {
+    foreach ($resources as $resource) {
         echo '<article class="card">';
-        if (!empty($course['imagefile'])) {
-            echo '<img src="uploads/' . rawurlencode($course['imagefile']) . '" alt="' . htmlspecialchars($course['alt']) . '">';
-        } elseif (!empty($course['imageurl'])) {
-            echo '<img src="' . htmlspecialchars($course['imageurl']) . '" alt="' . htmlspecialchars($course['alt']) . '">';
+        if (!empty($resource['filepath'])) {
+            $src  = htmlspecialchars($resource['filepath']);
+            $kind = fileKind($resource['filepath']);
+            if ($kind === 'image') {
+                echo '<img src="' . $src . '" alt="' . htmlspecialchars($resource['title']) . '">';
+            } elseif ($kind === 'video') {
+                echo '<video controls src="' . $src . '"></video>';
+            } elseif ($kind === 'audio') {
+                echo '<audio controls src="' . $src . '"></audio>';
+            } else {
+                echo '<p><a href="' . $src . '">Open file</a></p>';
+            }
         }
-        echo '<h3>' . htmlspecialchars($course['title']) . '</h3>';
-        echo '<p>' . htmlspecialchars($course['description'] ?? '') . '</p>';
-        echo '<span class="tag">' . htmlspecialchars($course['level']) . ' - ' . htmlspecialchars($course['length']) . '</span>';
+        echo '<h3>' . htmlspecialchars($resource['title']) . '</h3>';
+        echo '<p>' . htmlspecialchars($resource['description'] ?? '') . '</p>';
+        echo '<span class="tag">' . htmlspecialchars($resource['type']) . ' - ' . htmlspecialchars($resource['course']) . '</span>';
         echo '<p class="actions">';
-        echo '<a href="edit.php?id=' . (int) $course['CourseID'] . '">Edit</a>';
-        echo '<a href="delete.php?id=' . (int) $course['CourseID'] . '">Delete</a>';
+        echo '<a href="edit.php?id=' . (int) $resource['ResourceID'] . '">Edit</a>';
+        echo '<a href="delete.php?id=' . (int) $resource['ResourceID'] . '">Delete</a>';
         echo '</p>';
         echo '</article>';
     }
 }
 
-$pageTitle = 'LearnHub - Courses';
+$pageTitle = 'LearnHub - Resources';
 require __DIR__ . '/header.php';
 ?>
 
-        <section id="courses">
-            <h2>Courses</h2>
+        <section id="resources">
+            <h2>Resources</h2>
 
             <form method="get" action="index.php" class="search-form">
                 <input type="search" name="q" placeholder="Search by title"
                        value="<?= htmlspecialchars($search) ?>">
 
                 <select name="filter">
-                    <option value="">All levels</option>
-                    <?php foreach ($levels as $level): ?>
-                        <option value="<?= (int) $level['LevelID'] ?>"
-                            <?= (string) $filter === (string) $level['LevelID'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($level['LevelName']) ?>
+                    <option value="">All types</option>
+                    <?php foreach ($types as $type): ?>
+                        <option value="<?= (int) $type['TypeID'] ?>"
+                            <?= (string) $filter === (string) $type['TypeID'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($type['TypeName']) ?>
                         </option>
                     <?php endforeach; ?>
                 </select>
@@ -103,10 +113,10 @@ require __DIR__ . '/header.php';
                 <a href="index.php">Reset</a>
             </form>
 
-            <p><?= $totalRecords ?> course(s) found</p>
+            <p><?= $totalRecords ?> resource(s) found</p>
 
             <div class="cards">
-                <?php renderCourses($rows); ?>
+                <?php renderResources($rows); ?>
             </div>
 
             <?php if ($totalPages > 1): ?>
@@ -133,21 +143,21 @@ require __DIR__ . '/header.php';
             <?php endif; ?>
         </section>
 
-        <section id="beginner">
-            <h2>Beginner Courses</h2>
+        <section id="guides">
+            <h2>Guides</h2>
             <div class="cards">
-                <?php renderCourses($beginnerCourses); ?>
+                <?php renderResources($guideResources); ?>
             </div>
         </section>
 
         <section id="glance">
-            <h2>Course at a glance</h2>
+            <h2>Resources at a glance</h2>
             <ul>
-                <?php foreach ($courseSummaries as $summary): ?>
+                <?php foreach ($resourceSummaries as $summary): ?>
                     <li><?= htmlspecialchars($summary) ?></li>
                 <?php endforeach; ?>
             </ul>
-            <p><strong>Total study time: <?= formatDuration($totalWeeks) ?></strong></p>
+            <p><strong>Total: <?= formatCount($totalResources) ?></strong></p>
         </section>
 
 <?php require __DIR__ . '/footer.php'; ?>

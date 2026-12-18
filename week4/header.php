@@ -14,10 +14,10 @@
     </header>
 
     <nav>
-        <a href="index.php#courses">Courses</a>
-        <a href="index.php#beginner">Beginner</a>
+        <a href="index.php#resources">Resources</a>
+        <a href="index.php#guides">Guides</a>
         <a href="index.php#glance">At a glance</a>
-        <a href="add.php">Add Course</a>
+        <a href="add.php">Add Resource</a>
     </nav>
 
     <main class="container">
