@@ -1,0 +1,1 @@
+ALTER TABLE Courses ADD ImageFile VARCHAR(255) NULL;
