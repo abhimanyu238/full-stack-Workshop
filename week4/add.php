@@ -1,91 +1,60 @@
 <?php
 require __DIR__ . '/connect.php';
-require_once __DIR__ . '/functions.php';
+require __DIR__ . '/validate.php';
 
+// Lists for the two drop-downs
 $types   = $pdo->query('SELECT TypeID, TypeName FROM ResourceType ORDER BY TypeName')->fetchAll();
 $courses = $pdo->query('SELECT CourseID, Title FROM Course ORDER BY Title')->fetchAll();
 
-$errors      = [];
-$title       = '';
-$description = '';
-$typeInput   = '';
-$courseInput = '';
+$errors = [];
+$data = [
+    'title' => '', 'description' => '', 'filePath' => '',
+    'typeInput' => '', 'courseInput' => '',
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title       = trim($_POST['title'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $typeInput   = trim($_POST['type_id'] ?? '');
-    $courseInput = trim($_POST['course_id'] ?? '');
+    [$data, $errors] = validateResource($pdo, $_POST);
 
-    if ($title === '' || mb_strlen($title) > 150) {
-        $errors[] = 'Title is required (maximum 150 characters).';
-    }
-    if (mb_strlen($description) > 255) {
-        $errors[] = 'Description can be at most 255 characters.';
-    }
+    // Secure image upload (saved only when there are no errors)
+    [$imageFile, $imagePath] = handleImageUpload($_FILES['file'] ?? null, $errors);
 
-    $typeId = filter_var($typeInput, FILTER_VALIDATE_INT);
-    if ($typeId === false) {
-        $errors[] = 'Please choose a type.';
-    } else {
-        $check = $pdo->prepare('SELECT COUNT(*) FROM ResourceType WHERE TypeID = :id');
-        $check->execute(['id' => $typeId]);
-        if ((int) $check->fetchColumn() === 0) {
-            $errors[] = 'That type does not exist.';
-        }
-    }
-
-    $courseId = null;
-    if ($courseInput !== '') {
-        $courseId = filter_var($courseInput, FILTER_VALIDATE_INT);
-        if ($courseId === false) {
-            $errors[] = 'Please choose a valid course.';
-        } else {
-            $check = $pdo->prepare('SELECT COUNT(*) FROM Course WHERE CourseID = :id');
-            $check->execute(['id' => $courseId]);
-            if ((int) $check->fetchColumn() === 0) {
-                $errors[] = 'That course does not exist.';
-            }
-        }
-    }
-
-    $upload   = handleUpload($_FILES['file'] ?? null, $errors);
-    $filePath = null;
-    if (!$errors && $upload !== null) {
-        $filePath = storeUpload($upload, $errors);
-    }
-
+    // Save to the database
     if (!$errors) {
         try {
             $stmt = $pdo->prepare(
-                'INSERT INTO Resource (Title, Description, FilePath, CourseID, TypeID)
-                 VALUES (:title, :description, :filepath, :course, :type)'
+                'INSERT INTO Resource (Title, Description, FilePath, CourseID, TypeID, ResourceImage)
+                 VALUES (:title, :description, :filepath, :course, :type, :image)'
             );
             $stmt->execute([
-                'title'       => $title,
-                'description' => $description === '' ? null : $description,
-                'filepath'    => $filePath,
-                'course'      => $courseId,
-                'type'        => $typeId,
+                'title'       => $data['title'],
+                'description' => $data['description'] === '' ? null : $data['description'],
+                'filepath'    => $data['filePath'] === '' ? null : $data['filePath'],
+                'course'      => $data['courseId'],   // NULL when no course was chosen
+                'type'        => $data['typeId'],
+                'image'       => $imageFile,          // NULL when no file was chosen
             ]);
-            header('Location: index.php');
+            header('Location: index.php#resources');
             exit;
         } catch (PDOException $e) {
-            deleteUploadedFile($filePath);
+            if ($imagePath !== null && is_file($imagePath)) {
+                unlink($imagePath);
+            }
             error_log($e->getMessage());
             $errors[] = 'The record could not be saved. Please try again.';
         }
     }
 }
 
-$pageTitle  = 'Add Resource';
+$pageTitle  = 'Add Resource - LearnNest';
 $buttonText = 'Add';
 require __DIR__ . '/header.php';
 ?>
 
-        <section>
+    <section class="band">
+        <div class="container narrow">
             <h2>Add Resource</h2>
-            <?php require __DIR__ . '/form.php'; ?>
-        </section>
+            <?php require __DIR__ . '/resource_form.php'; ?>
+        </div>
+    </section>
 
 <?php require __DIR__ . '/footer.php'; ?>

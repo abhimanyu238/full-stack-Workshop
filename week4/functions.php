@@ -1,85 +1,38 @@
 <?php
 
-function getResourcesByType($resources, $type) {
-  return array_filter(
-    $resources,
-    fn($resource) => $resource["type"] === $type
-  );
+// turns a number into text, like "6 weeks" or "1 week"
+function formatDuration($weeks) {
+    return $weeks === 1 ? "1 week" : $weeks . " weeks";
 }
 
-function getResourceSummaries($resources) {
-  return array_map(
-    fn($resource) => $resource["title"] . " (" . $resource["type"] . ")",
-    $resources
-  );
+// keeps only the courses that have the level we ask for
+function getCoursesByLevel($courses, $level) {
+    return array_filter(
+        $courses,
+        fn($course) => $course["category"]["Level"] === $level
+    );
 }
 
-function formatCount($count) {
-  return $count === 1 ? "1 resource" : $count . " resources";
+// makes a list of lines like "HTML Basics (2 weeks)"
+function getCourseSummaries($courses) {
+    return array_map(
+        fn($course) => $course["title"] . " (" . formatDuration($course["category"]["Length"]) . ")",
+        $courses
+    );
 }
 
-function fileKind($path) {
-  $ext = strtolower(pathinfo($path, PATHINFO_EXTENSION));
-  if (in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
-    return 'image';
-  }
-  if ($ext === 'mp4') {
-    return 'video';
-  }
-  if ($ext === 'mp3') {
-    return 'audio';
-  }
-  return 'other';
+// adds up the weeks of all the courses
+function getTotalWeeks($courses) {
+    return array_reduce(
+        $courses,
+        fn($total, $course) => $total + (int) $course["category"]["Length"],
+        0
+    );
 }
 
-function handleUpload($file, &$errors) {
-  $allowed = [
-    'image/jpeg'      => 'jpg',
-    'image/png'       => 'png',
-    'image/webp'      => 'webp',
-    'application/pdf' => 'pdf',
-    'audio/mpeg'      => 'mp3',
-    'video/mp4'       => 'mp4',
-  ];
-  $maxSize = 5 * 1024 * 1024;
-
-  if ($file === null || $file['error'] === UPLOAD_ERR_NO_FILE) {
-    return null;
-  }
-  if ($file['error'] !== UPLOAD_ERR_OK) {
-    $errors[] = 'The upload failed. Please try again.';
-    return null;
-  }
-  if ($file['size'] > $maxSize) {
-    $errors[] = 'File is too large (maximum 5 MB).';
-    return null;
-  }
-  $finfo = new finfo(FILEINFO_MIME_TYPE);
-  $mime = $finfo->file($file['tmp_name']);
-  if (!isset($allowed[$mime])) {
-    $errors[] = 'Only JPG, PNG, WEBP, PDF, MP3 or MP4 files are allowed.';
-    return null;
-  }
-  return [
-    'tmp'  => $file['tmp_name'],
-    'name' => bin2hex(random_bytes(16)) . '.' . $allowed[$mime],
-  ];
-}
-
-function storeUpload($upload, &$errors) {
-  $target = __DIR__ . '/uploads/' . $upload['name'];
-  if (!move_uploaded_file($upload['tmp'], $target)) {
-    $errors[] = 'The file could not be saved.';
-    return null;
-  }
-  return 'uploads/' . $upload['name'];
-}
-
-function deleteUploadedFile($filePath) {
-  if (!empty($filePath) && strpos($filePath, 'uploads/') === 0) {
-    $path = __DIR__ . '/uploads/' . basename($filePath);
-    if (is_file($path)) {
-      unlink($path);
-    }
-  }
+// Week 4: only these sites may be shown inside an <iframe>. Any other link is shown as a normal link.
+function canEmbed($url) {
+    $host = strtolower((string) parse_url($url, PHP_URL_HOST));
+    $scheme = strtolower((string) parse_url($url, PHP_URL_SCHEME));
+    return $scheme === "https" && in_array($host, ["www.youtube.com", "www.youtube-nocookie.com", "audiomack.com"], true);
 }

@@ -1,15 +1,17 @@
 <?php
 require __DIR__ . '/connect.php';
-require_once __DIR__ . '/functions.php';
+require __DIR__ . '/validate.php';
 
+// Get the id from the URL
 $id = filter_var($_GET['id'] ?? '', FILTER_VALIDATE_INT);
 if ($id === false || $id < 1) {
     header('Location: index.php');
     exit;
 }
 
+// Load the record
 $stmt = $pdo->prepare(
-    'SELECT ResourceID, Title, Description, FilePath, CourseID, TypeID
+    'SELECT ResourceID, Title, Description, FilePath, CourseID, TypeID, ResourceImage
      FROM Resource WHERE ResourceID = :id'
 );
 $stmt->execute(['id' => $id]);
@@ -21,55 +23,20 @@ if (!$record) {
 $types   = $pdo->query('SELECT TypeID, TypeName FROM ResourceType ORDER BY TypeName')->fetchAll();
 $courses = $pdo->query('SELECT CourseID, Title FROM Course ORDER BY Title')->fetchAll();
 
-$errors      = [];
-$title       = $record['Title'];
-$description = $record['Description'] ?? '';
-$typeInput   = (string) $record['TypeID'];
-$courseInput = (string) ($record['CourseID'] ?? '');
+// Start the form with the current values
+$errors = [];
+$data = [
+    'title'       => $record['Title'],
+    'description' => $record['Description'] ?? '',
+    'filePath'    => $record['FilePath'] ?? '',
+    'typeInput'   => (string) $record['TypeID'],
+    'courseInput' => (string) ($record['CourseID'] ?? ''),
+];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $title       = trim($_POST['title'] ?? '');
-    $description = trim($_POST['description'] ?? '');
-    $typeInput   = trim($_POST['type_id'] ?? '');
-    $courseInput = trim($_POST['course_id'] ?? '');
+    [$data, $errors] = validateResource($pdo, $_POST);
 
-    if ($title === '' || mb_strlen($title) > 150) {
-        $errors[] = 'Title is required (maximum 150 characters).';
-    }
-    if (mb_strlen($description) > 255) {
-        $errors[] = 'Description can be at most 255 characters.';
-    }
-
-    $typeId = filter_var($typeInput, FILTER_VALIDATE_INT);
-    if ($typeId === false) {
-        $errors[] = 'Please choose a type.';
-    } else {
-        $check = $pdo->prepare('SELECT COUNT(*) FROM ResourceType WHERE TypeID = :id');
-        $check->execute(['id' => $typeId]);
-        if ((int) $check->fetchColumn() === 0) {
-            $errors[] = 'That type does not exist.';
-        }
-    }
-
-    $courseId = null;
-    if ($courseInput !== '') {
-        $courseId = filter_var($courseInput, FILTER_VALIDATE_INT);
-        if ($courseId === false) {
-            $errors[] = 'Please choose a valid course.';
-        } else {
-            $check = $pdo->prepare('SELECT COUNT(*) FROM Course WHERE CourseID = :id');
-            $check->execute(['id' => $courseId]);
-            if ((int) $check->fetchColumn() === 0) {
-                $errors[] = 'That course does not exist.';
-            }
-        }
-    }
-
-    $upload   = handleUpload($_FILES['file'] ?? null, $errors);
-    $filePath = null;
-    if (!$errors && $upload !== null) {
-        $filePath = storeUpload($upload, $errors);
-    }
+    [$imageFile, $imagePath] = handleImageUpload($_FILES['file'] ?? null, $errors);
 
     if (!$errors) {
         try {
@@ -77,42 +44,52 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'UPDATE Resource
                  SET Title = :title,
                      Description = :description,
+                     FilePath = :filepath,
                      CourseID = :course,
                      TypeID = :type,
-                     FilePath = COALESCE(:filepath, FilePath)
+                     ResourceImage = COALESCE(:image, ResourceImage)
                  WHERE ResourceID = :id'
             );
             $stmt->execute([
-                'title'       => $title,
-                'description' => $description === '' ? null : $description,
-                'course'      => $courseId,
-                'type'        => $typeId,
-                'filepath'    => $filePath,
+                'title'       => $data['title'],
+                'description' => $data['description'] === '' ? null : $data['description'],
+                'filepath'    => $data['filePath'] === '' ? null : $data['filePath'],
+                'course'      => $data['courseId'],
+                'type'        => $data['typeId'],
+                'image'       => $imageFile,   // NULL keeps the current image
                 'id'          => $id,
             ]);
 
-            if ($filePath !== null) {
-                deleteUploadedFile($record['FilePath']);
+            // Remove the old image file after the new one is saved
+            if ($imageFile !== null && !empty($record['ResourceImage'])) {
+                $oldPath = __DIR__ . '/uploads/' . basename($record['ResourceImage']);
+                if (is_file($oldPath)) {
+                    unlink($oldPath);
+                }
             }
 
-            header('Location: index.php');
+            header('Location: index.php#resources');
             exit;
         } catch (PDOException $e) {
-            deleteUploadedFile($filePath);
+            if ($imagePath !== null && is_file($imagePath)) {
+                unlink($imagePath);
+            }
             error_log($e->getMessage());
             $errors[] = 'The record could not be saved. Please try again.';
         }
     }
 }
 
-$pageTitle  = 'Edit Resource';
+$pageTitle  = 'Edit Resource - LearnNest';
 $buttonText = 'Save changes';
 require __DIR__ . '/header.php';
 ?>
 
-        <section>
+    <section class="band">
+        <div class="container narrow">
             <h2>Edit Resource</h2>
-            <?php require __DIR__ . '/form.php'; ?>
-        </section>
+            <?php require __DIR__ . '/resource_form.php'; ?>
+        </div>
+    </section>
 
 <?php require __DIR__ . '/footer.php'; ?>
