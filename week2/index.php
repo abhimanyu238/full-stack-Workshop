@@ -3,7 +3,7 @@ require_once 'functions.php';
 
 // if there is an images folder use it, if not the pictures are next to this file
 $imageFolder = is_dir("images") ? "images/" : "";
-$cssFile = file_exists("css/style.css") ? "css/style.css" : "style.css";
+$cssFile = file_exists("css/site.css") ? "css/site.css" : "site.css";
 
 // all the courses are stored here
 $featuredCourses = [
@@ -67,7 +67,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>LearnNest - Student Learning Resources</title>
-    <link rel="stylesheet" href="<?= $cssFile ?>">
+    <link rel="stylesheet" href="<?= $cssFile ?>?v=<?= filemtime($cssFile) ?>">
 </head>
 <body>
 
@@ -112,7 +112,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     <article class="course">
                         <h3><?= $course["title"] ?></h3>
                         <p><?= $course["description"] ?></p>
-                        <img src="<?= $imageFolder . $course["image"] ?>" alt="<?= $course["alt"] ?>">
+                        <div class="pic"><img src="<?= $imageFolder . $course["image"] ?>" alt="<?= $course["alt"] ?>"></div>
                         <span class="tag"><?= $course["category"]["Level"] ?> &middot; <?= formatDuration($course["category"]["Length"]) ?></span>
                         <a class="open" href="<?= $course["link"] ?>" target="_blank">Open course</a>
                     </article>
@@ -131,7 +131,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                     <article class="course">
                         <h3><?= $course["title"] ?></h3>
                         <p><?= $course["description"] ?></p>
-                        <img src="<?= $imageFolder . $course["image"] ?>" alt="<?= $course["alt"] ?>">
+                        <div class="pic"><img src="<?= $imageFolder . $course["image"] ?>" alt="<?= $course["alt"] ?>"></div>
                         <span class="tag"><?= $course["category"]["Level"] ?> &middot; <?= formatDuration($course["category"]["Length"]) ?></span>
                         <a class="open" href="<?= $course["link"] ?>" target="_blank">Open course</a>
                     </article>
@@ -181,7 +181,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                 <article class="box">
                     <h3>Tip of the Day</h3>
                     <p>Type the code yourself instead of copying it. You will remember more.</p>
-                    <img class="tip-img" src="<?= $imageFolder ?>tips.png" alt="A sign that says Tip of the Day">
+                    <div class="pic small"><img src="<?= $imageFolder ?>tips.png" alt="A sign that says Tip of the Day"></div>
                 </article>
             </div>
         </div>
@@ -200,7 +200,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                         <li>CSS properties cheat sheet</li>
                         <li>Flexbox and Grid quick guide</li>
                     </ul>
-                    <img class="material-img" src="<?= $imageFolder ?>notes.jpg" alt="A notebook with handwritten study notes next to a pencil case">
+                    <div class="pic small"><img src="<?= $imageFolder ?>notes.jpg" alt="A notebook with handwritten study notes next to a pencil case"></div>
                 </article>
 
                 <article class="box">
@@ -211,7 +211,7 @@ $totalWeeks = getTotalWeeks($featuredCourses);
                         <li>Come to the weekly meeting</li>
                         <li>Share what you built</li>
                     </ol>
-                    <img class="material-img" src="<?= $imageFolder ?>group.jpg" alt="Study Group logo with three people wearing graduation caps">
+                    <div class="pic small"><img src="<?= $imageFolder ?>group.jpg" alt="Study Group logo with three people wearing graduation caps"></div>
                 </article>
             </div>
         </div>
