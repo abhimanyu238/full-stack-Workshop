@@ -6,34 +6,35 @@
 }
 
 body {
-    font-family: "Trebuchet MS", Arial, sans-serif;
-    font-size: 16px;
-    line-height: 1.6;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 14px;
+    line-height: 1.5;
     background-color: #ffffff;
-    color: #555555;
+    color: #333333;
 }
 
 h2 {
-    font-size: 30px;
-    color: #1a8cdc;
+    font-size: 21px;
+    color: #1b6fb5;
+    margin-bottom: 6px;
 }
 
 h3 {
-    font-size: 22px;
-    color: #1a8cdc;
-    margin-bottom: 10px;
+    font-size: 16px;
+    color: #1b6fb5;
+    margin-bottom: 5px;
 }
 
 p {
-    margin-bottom: 10px;
+    margin-bottom: 8px;
 }
 
 ul, ol {
-    margin: 0 0 12px 22px;
+    margin: 0 0 8px 18px;
 }
 
 a {
-    color: #1a73c8;
+    color: #1b6fb5;
 }
 
 img {
@@ -42,17 +43,17 @@ img {
     height: auto;
 }
 
-/* keeps the content in the middle on big screens */
+/* keeps everything in the middle of the screen */
 .container {
-    max-width: 1100px;
+    max-width: 960px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 15px;
 }
 
 
-/* header (full width blue bar) */
+/* header */
 .top {
-    background-color: #2a9df4;
+    background-color: #2a8fd8;
     color: white;
 }
 
@@ -62,23 +63,23 @@ img {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-    padding-top: 12px;
-    padding-bottom: 12px;
+    gap: 8px;
+    padding-top: 8px;
+    padding-bottom: 8px;
 }
 
 .brand {
     display: flex;
     align-items: center;
-    gap: 10px;
-    font-size: 32px;
+    gap: 8px;
+    font-size: 22px;
     color: white;
 }
 
 .brand img {
-    width: 46px;
+    width: 34px;
     background-color: white;
-    padding: 2px;
+    padding: 1px;
 }
 
 .brand span {
@@ -90,100 +91,89 @@ img {
     margin: 0;
     display: flex;
     flex-wrap: wrap;
-    gap: 26px;
+    gap: 18px;
 }
 
 .top nav a {
     color: white;
     text-decoration: none;
-    padding-bottom: 3px;
+    font-size: 14px;
 }
 
 .top nav a:hover {
-    border-bottom: 3px solid white;
+    text-decoration: underline;
 }
 
 
 /* hero */
 .hero {
-    background-color: #e6f5fe;
-    padding: 50px 0;
+    background-color: #eaf4fb;
+    padding: 22px 0;
 }
 
 .hero-inner {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 40px;
+    grid-template-columns: 1.3fr 1fr;
+    gap: 25px;
     align-items: center;
 }
 
 .hero h2 {
-    font-size: 36px;
+    font-size: 26px;
     line-height: 1.25;
-    margin-bottom: 14px;
+    margin-bottom: 8px;
 }
 
 .hero figure {
     margin: 0;
 }
 
+.hero img {
+    width: 100%;
+    height: 170px;
+    object-fit: cover;
+}
+
 .button {
     display: inline-block;
-    background-color: #2a9df4;
+    background-color: #2a8fd8;
     color: white;
     text-decoration: none;
-    padding: 10px 26px;
-    margin-top: 6px;
+    padding: 6px 16px;
 }
 
 .button:hover {
-    background-color: #1a73c8;
+    background-color: #1b6fb5;
 }
 
 
-/* each section is a full width band */
+/* sections */
 .band {
-    padding: 60px 0;
+    padding: 22px 0;
 }
 
 .grey {
-    background-color: #f5f7f9;
-}
-
-.band h2 {
-    text-align: center;
-}
-
-/* the little blue line under the headings */
-.band h2::after {
-    content: "";
-    display: block;
-    width: 60px;
-    height: 4px;
-    background-color: #2a9df4;
-    margin: 10px auto 0 auto;
+    background-color: #f4f6f8;
 }
 
 .intro {
-    text-align: center;
-    margin: 18px 0 30px 0;
+    margin-bottom: 14px;
 }
 
 
-/* the rectangle boxes */
+/* boxes */
 .course,
 .box,
 .glance-box {
     background-color: white;
-    border: 1px solid #dcdcdc;
-    padding: 30px;
-    text-align: center;
+    border: 1px solid #d5d5d5;
+    padding: 12px;
 }
 
 .course-list {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
+    gap: 15px;
 }
 
 .course {
@@ -193,78 +183,68 @@ img {
 
 .course img {
     width: 100%;
-    aspect-ratio: 16 / 9;
+    height: 110px;
     object-fit: contain;
     background-color: white;
     border: 1px solid #eeeeee;
-    margin: auto 0 15px 0;
+    margin: 4px 0 8px 0;
 }
 
-.tag {
-    color: #1a8cdc;
-    font-weight: bold;
-    font-size: 14px;
+.course p {
     margin-bottom: 4px;
 }
 
+.tag {
+    color: #666666;
+    font-size: 12px;
+    margin-bottom: 3px;
+}
+
 .open {
-    font-weight: bold;
+    font-size: 13px;
+    margin-top: auto;
 }
 
 
 /* course at a glance */
 .glance-box {
-    max-width: 560px;
-    margin: 30px auto 0 auto;
+    max-width: 380px;
+    margin-top: 10px;
 }
 
 .glance-box ul {
-    list-style: none;
-    margin: 0 0 15px 0;
-}
-
-.glance-box li {
-    padding: 6px 0;
-    border-bottom: 1px solid #eeeeee;
+    margin-bottom: 8px;
 }
 
 .total {
     font-weight: bold;
-    color: #1a8cdc;
     margin: 0;
 }
 
 
-/* news / links / tip + materials + video boxes */
+/* news / links / tip + materials + video */
 .three-boxes {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
-    margin-top: 30px;
+    gap: 15px;
+    margin-top: 10px;
 }
 
 .two-boxes {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 30px;
-    margin-top: 30px;
-}
-
-.box ul,
-.box ol {
-    text-align: left;
-    display: inline-block;
+    gap: 15px;
+    margin-top: 10px;
 }
 
 .tip-img {
-    width: 180px;
-    margin: 10px auto 0 auto;
+    width: 90px;
 }
 
 .material-img {
-    max-height: 260px;
+    max-height: 150px;
     width: auto;
-    margin: 15px auto 0 auto;
+    margin-top: 6px;
 }
 
 .video-box {
@@ -280,20 +260,22 @@ img {
 
 .audio-box {
     width: 100%;
-    height: 252px;
+    height: 220px;
     border: 0;
 }
 
 
 /* footer */
 footer {
-    background-color: #1c4f7a;
+    background-color: #24415c;
     color: white;
-    padding: 40px 0 20px 0;
+    padding: 20px 0 10px 0;
+    font-size: 13px;
 }
 
 footer h3 {
     color: white;
+    font-size: 15px;
 }
 
 footer a {
@@ -308,21 +290,21 @@ footer ul {
 .footer-grid {
     display: grid;
     grid-template-columns: 2fr 1fr 1fr;
-    gap: 25px;
+    gap: 15px;
 }
 
 .copy {
     grid-column: 1 / 4;
     text-align: center;
-    font-size: 13px;
-    border-top: 1px solid #3d6b93;
-    padding-top: 15px;
+    font-size: 12px;
+    border-top: 1px solid #44607a;
+    padding-top: 8px;
     margin: 0;
 }
 
 
 /* tablet */
-@media (max-width: 900px) {
+@media (max-width: 800px) {
 
     .hero-inner {
         grid-template-columns: 1fr;
@@ -336,7 +318,7 @@ footer ul {
 
 
 /* phone */
-@media (max-width: 600px) {
+@media (max-width: 550px) {
 
     .top-inner {
         flex-direction: column;
@@ -344,15 +326,7 @@ footer ul {
 
     .top ul {
         justify-content: center;
-        gap: 14px;
-    }
-
-    .hero h2 {
-        font-size: 28px;
-    }
-
-    .band {
-        padding: 40px 0;
+        gap: 12px;
     }
 
     .course-list,
@@ -363,7 +337,6 @@ footer ul {
 
     .footer-grid {
         grid-template-columns: 1fr;
-        text-align: center;
     }
 
     .copy {
